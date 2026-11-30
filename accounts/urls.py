@@ -1,0 +1,46 @@
+from django.urls import path
+from .views import (
+    AllUsersView,
+    CreateStudentView,
+    GroqAssistantView,
+    LogoutView,
+    PaymentBankAccountDetailView,
+    PaymentBankAccountListCreateView,
+    PaymentPortalView,
+    PaymentReceiptView,
+    PaymentSettingsView,
+    StudentPaymentSubmissionsView,
+    TeacherPaymentReviewListView,
+    TeacherPaymentReviewView,
+    ProfileView,
+    RegenerateStudentPasswordView,
+    RegisterView,
+    SessionHeartbeatView,
+    SystemAuditLogView,
+    SystemSettingsView,
+    ToggleBlockUserView,
+    UserDetailView,
+)
+
+urlpatterns = [
+    path('register/', RegisterView.as_view(), name='register'),
+    path('profile/', ProfileView.as_view(), name='profile'),
+    path('ai/assistant/', GroqAssistantView.as_view(), name='groq-assistant'),
+    path('system-settings/', SystemSettingsView.as_view(), name='system-settings'),
+    path('system-logs/', SystemAuditLogView.as_view(), name='system-logs'),
+    path('payment/settings/', PaymentSettingsView.as_view(), name='payment-settings'),
+    path('payment/bank-accounts/', PaymentBankAccountListCreateView.as_view(), name='payment-bank-accounts'),
+    path('payment/bank-accounts/<int:pk>/', PaymentBankAccountDetailView.as_view(), name='payment-bank-account-detail'),
+    path('payment/portal/', PaymentPortalView.as_view(), name='payment-portal'),
+    path('payment/submissions/', StudentPaymentSubmissionsView.as_view(), name='payment-submissions'),
+    path('payment/reviews/', TeacherPaymentReviewListView.as_view(), name='payment-reviews'),
+    path('payment/reviews/<int:pk>/', TeacherPaymentReviewView.as_view(), name='payment-review-detail'),
+    path('payment/submissions/<int:pk>/receipt/', PaymentReceiptView.as_view(), name='payment-receipt'),
+    path('logout/', LogoutView.as_view(), name='logout'),
+    path('session/heartbeat/', SessionHeartbeatView.as_view(), name='session-heartbeat'),
+    path('users/', AllUsersView.as_view(), name='all-users'),
+    path('users/create/', CreateStudentView.as_view(), name='create-student'),
+    path('users/<int:pk>/regenerate-password/', RegenerateStudentPasswordView.as_view(), name='regenerate-student-password'),
+    path('users/<int:pk>/', UserDetailView.as_view(), name='user-detail'), # NEW
+    path('users/<int:pk>/block/', ToggleBlockUserView.as_view(), name='block-user'), # NEW
+]
