@@ -160,10 +160,12 @@ class GroqAssistantView(APIView):
                 error_payload = {}
             groq_error = error_payload.get('error', {}) if isinstance(error_payload, dict) else {}
             provider_message = groq_error.get('message') if isinstance(groq_error, dict) else None
-            if isinstance(provider_message, str):
-                provider_message = ' '.join(provider_message.split())
-                if settings.GROQ_API_KEY:
-                    provider_message = provider_message.replace(settings.GROQ_API_KEY, '[REDACTED]')
+            if not isinstance(provider_message, str) or not provider_message.strip():
+                provider_message = error_body
+            provider_message = ' '.join(provider_message.split())
+            if settings.GROQ_API_KEY:
+                provider_message = provider_message.replace(settings.GROQ_API_KEY, '[REDACTED]')
+            if provider_message:
                 logger.warning(
                     'Groq AI returned HTTP status %s: %s',
                     error.code,
