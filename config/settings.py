@@ -105,7 +105,7 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = config(
     'CORS_ALLOWED_ORIGINS',
-    default='http://localhost:5173',
+    default='http://localhost:5173,https://hanna-ck7s.onrender.com',
     cast=Csv(),
 )
 
