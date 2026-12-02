@@ -2,6 +2,8 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path('public/stats/', views.PublicHomepageStatsView.as_view(), name='public-homepage-stats'),
+
     # Course & Material
     path('my-courses/', views.MyCoursesView.as_view(), name='my-courses'),
     path('materials/<int:pk>/file/', views.MaterialDownloadView.as_view(), name='material-file'),

@@ -1,5 +1,5 @@
 from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.decorators import api_view, permission_classes
@@ -60,6 +60,22 @@ def create_notifications(recipients, title, message, category, link=''):
         )
         for recipient in recipients
     ])
+
+
+class PublicHomepageStatsView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        return Response({
+            'students': Enrollment.objects.filter(
+                student__role='student',
+                student__is_active=True,
+                student__is_blocked=False,
+            ).values('student_id').distinct().count(),
+            'courses': Course.objects.count(),
+            'exams': Exam.objects.filter(is_published=True).count(),
+        })
 
 
 def question_bank_values(question):

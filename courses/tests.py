@@ -24,6 +24,54 @@ from .models import (
 )
 
 
+class PublicHomepageStatsTests(APITestCase):
+    def test_stats_are_public_and_count_live_records(self):
+        teacher = User.objects.create_user(
+            username='stats-teacher',
+            password='TeacherPass123!',
+            role='teacher',
+        )
+        student = User.objects.create_user(
+            username='stats-student',
+            password='StudentPass123!',
+            role='student',
+        )
+        blocked_student = User.objects.create_user(
+            username='blocked-stats-student',
+            password='StudentPass123!',
+            role='student',
+            is_blocked=True,
+        )
+        first_course = Course.objects.create(
+            title='First course',
+            teacher=teacher,
+            jitsi_room_name='stats-first-course',
+        )
+        second_course = Course.objects.create(
+            title='Second course',
+            teacher=teacher,
+            jitsi_room_name='stats-second-course',
+        )
+        Enrollment.objects.create(student=student, course=first_course)
+        Enrollment.objects.create(student=student, course=second_course)
+        Enrollment.objects.create(student=blocked_student, course=first_course)
+        Exam.objects.create(
+            title='Published exam',
+            course=first_course,
+            is_published=True,
+        )
+        Exam.objects.create(title='Draft exam', course=second_course)
+
+        response = self.client.get(reverse('public-homepage-stats'))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data, {
+            'students': 1,
+            'courses': 2,
+            'exams': 1,
+        })
+
+
 class SubmissionReviewTests(APITestCase):
     def setUp(self):
         self.teacher = User.objects.create_user(
