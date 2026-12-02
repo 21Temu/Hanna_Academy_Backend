@@ -145,6 +145,7 @@ class GroqAssistantView(APIView):
             headers={
                 'Authorization': f'Bearer {settings.GROQ_API_KEY}',
                 'Content-Type': 'application/json',
+                'User-Agent': 'HannaAcademy/1.0',
             },
             method='POST',
         )
@@ -177,6 +178,17 @@ class GroqAssistantView(APIView):
                 return Response(
                     {'detail': 'The AI service is busy. Please try again later.'},
                     status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+            if error.code == 403 and '1010' in provider_message:
+                logger.error('Groq blocked the backend request with Cloudflare error 1010.')
+                return Response(
+                    {
+                        'detail': (
+                            'Groq blocked the backend request with Cloudflare error 1010. '
+                            'If this continues, contact Groq support.'
+                        ),
+                    },
+                    status=status.HTTP_502_BAD_GATEWAY,
                 )
             if error.code in (401, 403):
                 logger.error('Groq rejected the server credentials or model access.')
